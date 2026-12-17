@@ -1,0 +1,116 @@
+-- CareerLaunch MySQL 8+ Schema (matches models.py)
+-- Usage: mysql -u root -p < schema.sql
+-- To run Flask with MySQL: set DATABASE_URL=mysql+pymysql://user:pass@localhost:3306/careerlaunch
+
+CREATE DATABASE IF NOT EXISTS careerlaunch CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE careerlaunch;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  target_career VARCHAR(80) NOT NULL DEFAULT 'ai-ml-engineer',
+  college VARCHAR(160) NOT NULL DEFAULT '',
+  branch VARCHAR(80) NOT NULL DEFAULT 'CSE',
+  graduation_year INT NOT NULL DEFAULT 2027,
+  streak_days INT NOT NULL DEFAULT 1,
+  last_challenge_date VARCHAR(20) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS topic_progress (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  module VARCHAR(40) NOT NULL,
+  item_id VARCHAR(120) NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'completed',
+  score DOUBLE NOT NULL DEFAULT 100.0,
+  notes TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_module_item (user_id, module, item_id),
+  CONSTRAINT fk_tp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  category VARCHAR(60) NOT NULL,
+  topic VARCHAR(120) NOT NULL,
+  score INT NOT NULL,
+  total INT NOT NULL,
+  percentage DOUBLE NOT NULL,
+  time_taken_sec INT NOT NULL DEFAULT 0,
+  weak_areas_json TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_qa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  item_type VARCHAR(40) NOT NULL,
+  item_id VARCHAR(120) NOT NULL,
+  title VARCHAR(220) NOT NULL,
+  meta_json TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_bookmark (user_id, item_type, item_id),
+  CONSTRAINT fk_bm_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS placement_applications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  company_name VARCHAR(120) NOT NULL,
+  role VARCHAR(120) NOT NULL,
+  ctc_lpa VARCHAR(40) NOT NULL DEFAULT 'TBD',
+  eligibility_status VARCHAR(60) NOT NULL DEFAULT 'Eligible',
+  application_status VARCHAR(40) NOT NULL DEFAULT 'Wishlist',
+  deadline VARCHAR(30) NOT NULL DEFAULT '',
+  notes TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS study_tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  category VARCHAR(60) NOT NULL DEFAULT 'Coding',
+  scheduled_date VARCHAR(20) NOT NULL,
+  duration_mins INT NOT NULL DEFAULT 45,
+  is_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_st_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS dsa_progress (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  problem_id VARCHAR(80) NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'Todo',
+  personal_notes TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_dsa_problem (user_id, problem_id),
+  CONSTRAINT fk_dp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS resume_profiles (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  checklist_json TEXT NOT NULL,
+  ats_score INT NOT NULL DEFAULT 0,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS mock_interview_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  domain VARCHAR(60) NOT NULL,
+  question_id VARCHAR(120) NOT NULL,
+  self_rating INT NOT NULL DEFAULT 3,
+  notes TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_mi_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

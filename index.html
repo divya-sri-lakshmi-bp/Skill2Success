@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerLaunch – Smart Placement Preparation Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Welcome & Auth Screen -->
+  <div id="welcome-view" class="welcome-shell">
+    <header class="welcome-nav">
+      <div class="brand">
+        <span class="brand-mark">CL</span>
+        <div>
+          <strong>CareerLaunch</strong>
+          <small>Smart Placement Preparation</small>
+        </div>
+      </div>
+      <div class="welcome-nav-actions">
+        <button class="btn btn-ghost" onclick="openAuthTab('login')">Sign In</button>
+        <button class="btn btn-primary" onclick="quickDemoLogin()">Quick Demo Login</button>
+      </div>
+    </header>
+
+    <main class="welcome-grid">
+      <section class="hero-copy">
+        <span class="pill">9 Modules · 9 Roadmaps · 70 Guided Projects · 10 Interview Banks</span>
+        <h1>One Smart Platform From First Line of Code to Campus Offer.</h1>
+        <p class="hero-sub">
+          Pick your target career (AI/ML Engineer, Java Developer, Data Scientist, Full Stack, VLSI & more) and CareerLaunch automatically connects your coding, mathematics, projects, real-world implementation, interviews, and placement mock tests.
+        </p>
+
+        <div class="feature-strip">
+          <div class="mini-card"><strong>01–02 Coding & Maths</strong><span>C, C++, Java, Python, SQL, ML, DSA + Statistics, Linear Algebra, Probability, Calculus</span></div>
+          <div class="mini-card"><strong>03–05 Roadmaps & 70 Projects</strong><span>13-part project guides + Language vs Framework vs Tool Implementation Centre</span></div>
+          <div class="mini-card"><strong>06–09 Interviews & Placement</strong><span>5-category interviews, TCS/Infosys/Wipro mocks, ATS scorer, Tracker & AI Tutor</span></div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="openAuthTab('login')">Student Login</button>
+          <button id="tab-register" class="auth-tab" onclick="openAuthTab('register')">Create Account</button>
+        </div>
+
+        <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+          <label>Email Address
+            <input type="email" id="login-email" value="demo@careerlaunch.edu" required />
+          </label>
+          <label>Password
+            <input type="password" id="login-password" value="Career@2026" required />
+          </label>
+          <div id="auth-error" class="error-banner hidden"></div>
+          <button type="submit" class="btn btn-primary full-width">Sign In to Dashboard</button>
+          <button type="button" class="btn btn-outline full-width" onclick="quickDemoLogin()">Instant Demo Access (No Typing)</button>
+          <p class="auth-hint">Demo: <code>demo@careerlaunch.edu</code> / <code>Career@2026</code></p>
+        </form>
+
+        <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <label>Full Name
+            <input type="text" id="reg-name" placeholder="e.g. Ananya Sharma" required />
+          </label>
+          <label>College Email
+            <input type="email" id="reg-email" placeholder="ananya@college.edu" required />
+          </label>
+          <label>Password (min 6 chars)
+            <input type="password" id="reg-password" minlength="6" placeholder="Create password" required />
+          </label>
+          <label>Target Career Roadmap
+            <select id="reg-career"></select>
+          </label>
+          <div class="row-2">
+            <label>College
+              <input type="text" id="reg-college" placeholder="Optional" />
+            </label>
+            <label>Grad Year
+              <input type="number" id="reg-year" value="2027" min="2024" max="2032" />
+            </label>
+          </div>
+          <div id="reg-error" class="error-banner hidden"></div>
+          <button type="submit" class="btn btn-primary full-width">Create Free Student Account</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Main Authenticated Workspace -->
+  <div id="app-view" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark">CL</span>
+          <div>
+            <strong>CareerLaunch</strong>
+            <small>Placement Suite</small>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" onclick="toggleSidebar()">✕</button>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-section="overview" onclick="switchSection('overview')">🏠 Overview Dashboard</button>
+        <button class="nav-item" data-section="coding" onclick="switchSection('coding')">01 💻 Coding Practice</button>
+        <button class="nav-item" data-section="maths" onclick="switchSection('maths')">02 📐 Mathematics Centre</button>
+        <button class="nav-item" data-section="roadmaps" onclick="switchSection('roadmaps')">03 🗺️ Career Roadmaps</button>
+        <button class="nav-item" data-section="projects" onclick="switchSection('projects')">04 🛠️ Projects Centre (70)</button>
+        <button class="nav-item" data-section="implementation" onclick="switchSection('implementation')">05 🏭 Implementation Centre</button>
+        <button class="nav-item" data-section="interviews" onclick="switchSection('interviews')">06 🎤 Interview Centre</button>
+        <button class="nav-item" data-section="placement" onclick="switchSection('placement')">07 🎯 Placement & Aptitude</button>
+        <button class="nav-item" data-section="progress" onclick="switchSection('progress')">08 📊 Progress & Planner</button>
+        <button class="nav-item" data-section="tutor" onclick="switchSection('tutor')">09 🤖 AI Learning Tutor</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <strong id="sidebar-user-name">Student</strong>
+          <small id="sidebar-user-email">student@edu</small>
+        </div>
+        <button class="btn btn-ghost full-width" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" onclick="toggleSidebar()">☰</button>
+          <div>
+            <h2 id="section-title">Overview Dashboard</h2>
+            <small id="section-subtitle">Your unified placement command center</small>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <label class="career-switcher">
+            <span>Target Path:</span>
+            <select id="global-career-select" onchange="changeTargetCareer(this.value)"></select>
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="switchSection('progress')">⚡ Daily Challenge</button>
+        </div>
+      </header>
+
+      <main id="content-root" class="content-root"></main>
+    </div>
+  </div>
+
+  <!-- Project 13-Part Learning Page Modal -->
+  <div id="project-modal" class="modal hidden" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="pm-badge" class="badge"></span>
+          <h2 id="pm-title"></h2>
+        </div>
+        <button class="icon-btn" onclick="closeProjectModal()">✕</button>
+      </div>
+      <div id="pm-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
